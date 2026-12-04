@@ -6,3 +6,5 @@
 | 2026-12-04 | Bronze keeps all trains; filter in Silver | Scope can widen without re-fetching |
 | 2026-12-04 | Fetch yesterday's date, not today | A finished day has final actual times |
 | 2026-12-04 | Fetch data inside Databricks (Path A) | Internet test returned 200; Free Edition can reach rata.digitraffic.fi |
+| 2026-12-04 | Raw files land in volume `workspace.fmi.raw` | Free Edition offers Unity Catalog volumes, not own cloud storage |
+| 2026-12-04 | Laptop is for git, docs and local tests only; fetching runs in Databricks | Follows Path A; keeps one source of truth for fetched data |
