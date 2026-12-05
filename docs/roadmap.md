@@ -3,7 +3,7 @@
 | Step | Goal | Status |
 |---|---|---|
 | 0 | Repo, Git folder, schema, volume | done |
-| 1 | Fetch + explore API data | in progress |
+| 1 | Fetch + explore API data | done |
 | 2 | Bronze table | planned |
 | 3 | Silver table | planned |
 | 4 | Data quality checks | planned |
