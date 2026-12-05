@@ -14,7 +14,7 @@ Goal: land a Data / AI Engineer role in Finland.
 - Never mark a step done without real output from me.
 
 ## Current status
-- Current step: Step 1 (fetch + explore API data on laptop)
+- Current step: Step 2 (Bronze table)
 - Roadmap: docs/roadmap.md
 - Architecture: docs/architecture.md
 - Decisions: docs/decisions.md

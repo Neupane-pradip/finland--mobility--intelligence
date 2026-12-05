@@ -1,1 +1,16 @@
-# finland--mobility--intelligence
+# Finland Mobility Intelligence
+
+Daily data pipeline on Databricks Free Edition for Finnish railway punctuality.
+
+Digitraffic railway API -> Bronze -> Silver -> Quality -> Gold -> Dashboard
+
+Scope (v1): long-distance trains stopping at 2+ of Helsinki (HKI), Tampere (TPE), Turku (TKU).
+
+## Status
+Step 1 of 10 done (fetch raw data). See [roadmap](docs/roadmap.md).
+
+## Docs
+- [Architecture](docs/architecture.md)
+- [Roadmap](docs/roadmap.md)
+- [Decisions](docs/decisions.md)
+- [Data dictionary](docs/data_dictionary.md)
