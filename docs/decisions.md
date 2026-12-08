@@ -14,3 +14,8 @@
 | 2026-12-08 | Bronze keeps timeTableRows nested | Raw shape stays as the API sent it; flattening is Silver's job |
 | 2026-12-08 | Bronze writes use mergeSchema | API may add new fields on some days; table grows instead of failing |
 | 2026-12-08 | No partitioning on Bronze | Table is small; Databricks advises against partitions under ~1 TB |
+| 2026-12-08 | Silver = one row per stop event (arrival or departure), table `workspace.fmi.silver_stop_events` | Gold metrics are per station and per trip; explode once here |
+| 2026-12-08 | Silver key = departure_date, train_number, station, event_type, scheduled_at | Train number is unique only per day; scheduled_at covers a train passing a station twice |
+| 2026-12-08 | Silver writes with MERGE, plus DELETE for this day's rows missing from source | Reruns update instead of duplicating (tested: 13356 rows before and after rerun); trains leaving scope get removed |
+| 2026-12-08 | Scope filter: long-distance trains that really stop (train_stopping) at 2+ of HKI, TPE, TKU; keep all their stop rows | Passing through doesn't link cities; Gold needs the whole trip |
+| 2026-12-08 | Silver keeps passing points (train_stopping = false) | Gold decides which rows count as stops |
