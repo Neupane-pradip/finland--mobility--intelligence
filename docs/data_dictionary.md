@@ -34,4 +34,14 @@ Source: `GET https://rata.digitraffic.fi/api/v1/trains/{date}`. One line = one t
 Times from the API are UTC (`...Z`). Store as UTC; convert to Europe/Helsinki only for display.
 
 ## Tables
-Columns for bronze_trains, silver, quality and gold tables are added here when each step is built.
+### bronze_trains (`workspace.fmi.bronze_trains`)
+One row = one train on one run_date, as read from the raw file. Written by `notebooks/01_bronze.ipynb`.
+
+| Column | Type | Meaning |
+|---|---|---|
+| all raw train fields | as above | Same fields as the raw file; `timeTableRows` stays a nested array |
+| run_date | date | Date folder the row was loaded from; used by replaceWhere |
+| ingested_at | timestamp (UTC) | When the row was written to Bronze |
+| source_file | string | Path of the raw file the row came from |
+
+Columns for silver, quality and gold tables are added here when each step is built.
