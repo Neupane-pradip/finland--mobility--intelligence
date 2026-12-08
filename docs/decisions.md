@@ -10,3 +10,7 @@
 | 2026-12-04 | Laptop is for git, docs and local tests only; fetching runs in Databricks | Follows Path A; keeps one source of truth for fetched data |
 | 2026-12-05 | Default run_date = yesterday in Europe/Helsinki, not UTC | Digitraffic dates trains by Finnish local date; cluster clock is UTC |
 | 2026-12-05 | Removed empty scripts/fetch_trains.py | Fetching lives in notebooks/00_fetch.ipynb (Path A) |
+| 2026-12-08 | Bronze = Delta table `workspace.fmi.bronze_trains`, overwrite per run_date with replaceWhere | Reruns replace a day instead of duplicating it (tested: 1760 rows before and after rerun) |
+| 2026-12-08 | Bronze keeps timeTableRows nested | Raw shape stays as the API sent it; flattening is Silver's job |
+| 2026-12-08 | Bronze writes use mergeSchema | API may add new fields on some days; table grows instead of failing |
+| 2026-12-08 | No partitioning on Bronze | Table is small; Databricks advises against partitions under ~1 TB |
