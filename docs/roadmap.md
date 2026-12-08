@@ -5,8 +5,8 @@
 | 0 | Repo, Git folder, schema, volume | done |
 | 1 | Fetch + explore API data | done |
 | 2 | Bronze table | done |
-| 3 | Silver table | in progress |
-| 4 | Data quality checks | planned |
+| 3 | Silver table | done |
+| 4 | Data quality checks | in progress |
 | 5 | Gold metrics | planned |
 | 6 | Safe reruns + 7 days of data | planned |
 | 7 | Daily Databricks Job | planned |

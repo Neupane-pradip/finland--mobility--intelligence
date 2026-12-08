@@ -44,4 +44,23 @@ One row = one train on one run_date, as read from the raw file. Written by `note
 | ingested_at | timestamp (UTC) | When the row was written to Bronze |
 | source_file | string | Path of the raw file the row came from |
 
-Columns for silver, quality and gold tables are added here when each step is built.
+### silver_stop_events (`workspace.fmi.silver_stop_events`)
+One row = one arrival or departure of one train at one station. Written by `notebooks/02_silver.ipynb`.
+Only long-distance trains that stop at 2+ of HKI, TPE, TKU. Key: departure_date, train_number, station, event_type, scheduled_at.
+
+| Column | Type | Meaning |
+|---|---|---|
+| departure_date | date | Train's departure date (Finnish local date) |
+| train_number | long | Train number; unique per departure_date |
+| train_type | string | e.g. `IC`, `S` |
+| train_cancelled | boolean | Whole train cancelled |
+| station | string | Station code, e.g. `HKI` |
+| event_type | string | `ARRIVAL` or `DEPARTURE` |
+| scheduled_at | timestamp (UTC) | Planned time |
+| actual_at | timestamp (UTC) | Real time; null if it did not happen |
+| delay_min | long | Delay in whole minutes from the API (rounded) |
+| train_stopping | boolean | false = train only passes the station |
+| commercial_stop | boolean | Passengers can board/alight |
+| stop_cancelled | boolean | This stop cancelled |
+
+Columns for quality and gold tables are added here when each step is built.

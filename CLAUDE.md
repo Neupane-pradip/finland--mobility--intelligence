@@ -14,7 +14,7 @@ Goal: land a Data / AI Engineer role in Finland.
 - Never mark a step done without real output from me.
 
 ## Current status
-- Current step: Step 3 (Silver table)
+- Current step: Step 4 (Data quality checks)
 - Roadmap: docs/roadmap.md
 - Architecture: docs/architecture.md
 - Decisions: docs/decisions.md
