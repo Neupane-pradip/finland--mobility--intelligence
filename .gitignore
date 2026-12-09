@@ -227,3 +227,6 @@ data/
 .env
 *.jsonl
 .venv/
+
+# IDE plugin settings; stores DB connections (workspace URLs)
+.idea/dbnavigator.xml
