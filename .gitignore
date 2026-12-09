@@ -230,3 +230,8 @@ data/
 
 # IDE plugin settings; stores DB connections (workspace URLs)
 .idea/dbnavigator.xml
+
+# Personal AI assistant notes; kept local only
+CLAUDE.md
+CLAUDE.local.md
+.claude/
