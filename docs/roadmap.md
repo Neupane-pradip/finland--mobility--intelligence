@@ -6,8 +6,8 @@
 | 1 | Fetch + explore API data | done |
 | 2 | Bronze table | done |
 | 3 | Silver table | done |
-| 4 | Data quality checks | in progress |
-| 5 | Gold metrics | planned |
+| 4 | Data quality checks | done |
+| 5 | Gold metrics | in progress |
 | 6 | Safe reruns + 7 days of data | planned |
 | 7 | Daily Databricks Job | planned |
 | 8 | Dashboard | planned |

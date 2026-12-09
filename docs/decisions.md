@@ -19,3 +19,7 @@
 | 2026-12-08 | Silver writes with MERGE, plus DELETE for this day's rows missing from source | Reruns update instead of duplicating (tested: 13356 rows before and after rerun); trains leaving scope get removed |
 | 2026-12-08 | Scope filter: long-distance trains that really stop (train_stopping) at 2+ of HKI, TPE, TKU; keep all their stop rows | Passing through doesn't link cities; Gold needs the whole trip |
 | 2026-12-08 | Silver keeps passing points (train_stopping = false) | Gold decides which rows count as stops |
+| 2026-12-09 | Quality gate = notebook 03_quality; 5 checks on one run_date, raises on failure | Gold must not run on bad data; an error stops the Job |
+| 2026-12-09 | dq_results is append-only (one row per check per run) | It's a log of runs; reruns and failures stay visible via checked_at |
+| 2026-12-09 | delay_reasonable range = -70..600 min | Night trains run up to 35 min early (seen 8 Dec); winter delays can be hours |
+| 2026-12-09 | Group by departure_date, never by date of scheduled_at | Night trains cross midnight (train 274: departure_date 8 Dec, stops 9 Dec UTC) |

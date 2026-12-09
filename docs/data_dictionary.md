@@ -63,4 +63,15 @@ Only long-distance trains that stop at 2+ of HKI, TPE, TKU. Key: departure_date,
 | commercial_stop | boolean | Passengers can board/alight |
 | stop_cancelled | boolean | This stop cancelled |
 
-Columns for quality and gold tables are added here when each step is built.
+### dq_results (`workspace.fmi.dq_results`)
+One row = one check in one run. Written by `notebooks/03_quality.ipynb`. Append-only.
+
+| Column | Type | Meaning |
+|---|---|---|
+| run_date | date | Day that was checked |
+| check_name | string | rows_exist, key_unique, key_not_null, event_type_valid, delay_reasonable |
+| failed_rows | long | Rows breaking the rule; 0 = pass |
+| passed | boolean | failed_rows == 0 |
+| checked_at | timestamp (UTC) | When the check ran |
+
+Columns for gold tables are added here when each step is built.
