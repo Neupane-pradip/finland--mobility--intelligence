@@ -23,3 +23,8 @@
 | 2026-12-09 | dq_results is append-only (one row per check per run) | It's a log of runs; reruns and failures stay visible via checked_at |
 | 2026-12-09 | delay_reasonable range = -70..600 min | Night trains run up to 35 min early (seen 8 Dec); winter delays can be hours |
 | 2026-12-09 | Group by departure_date, never by date of scheduled_at | Night trains cross midnight (train 274: departure_date 8 Dec, stops 9 Dec UTC) |
+| 2026-12-10 | gold_train_legs = one row per train: first scope departure to last scope arrival | Answers "how late at the last triangle station"; route and station tables build on it |
+| 2026-12-10 | On time = under 5 min late at arrival | Common threshold for Finnish long-distance punctuality |
+| 2026-12-10 | Cancelled or never-arrived trains stay in Gold with null delay and null on_time | They are counted, but don't skew average delay or on-time % |
+| 2026-12-10 | Delay counts only when actual_at exists | A stop with no actual time didn't happen; its API difference is not a real delay |
+| 2026-12-10 | gold_train_legs written with replaceWhere per departure_date | Same rerun-safe pattern as Bronze |
