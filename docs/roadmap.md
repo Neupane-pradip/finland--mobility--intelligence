@@ -7,7 +7,7 @@
 | 2 | Bronze table | done |
 | 3 | Silver table | done |
 | 4 | Data quality checks | done |
-| 5 | Gold metrics | in progress |
+| 5 | Gold metrics | in progress (gold_train_legs done; route and station tables next) |
 | 6 | Safe reruns + 7 days of data | planned |
 | 7 | Daily Databricks Job | planned |
 | 8 | Dashboard | planned |
