@@ -74,4 +74,22 @@ One row = one check in one run. Written by `notebooks/03_quality.ipynb`. Append-
 | passed | boolean | failed_rows == 0 |
 | checked_at | timestamp (UTC) | When the check ran |
 
-Columns for gold tables are added here when each step is built.
+### gold_train_legs (`workspace.fmi.gold_train_legs`)
+One row = one train's trip between scope stations on one day. Written by `notebooks/04_gold.ipynb`.
+Key: departure_date, train_number. Only real stops (train_stopping) at HKI, TPE, TKU count.
+
+| Column | Type | Meaning |
+|---|---|---|
+| departure_date | date | Train's departure date (Finnish local date) |
+| train_number | long | Train number; unique per departure_date |
+| train_type | string | e.g. `IC`, `S` |
+| train_cancelled | boolean | Whole train cancelled |
+| route | string | `from_station-to_station`, e.g. `HKI-TPE` |
+| from_station | string | First scope station the train departs from |
+| to_station | string | Last scope station the train arrives at |
+| departed_at | timestamp (UTC) | Planned departure from from_station |
+| arrived_at | timestamp (UTC) | Planned arrival at to_station |
+| arrival_delay_min | long | Delay at to_station; null if the train never arrived there |
+| on_time | boolean | arrival_delay_min < 5; null when the delay is null |
+
+Columns for the other gold tables are added here when each is built.
