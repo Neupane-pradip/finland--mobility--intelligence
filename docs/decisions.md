@@ -28,3 +28,4 @@
 | 2026-12-10 | Cancelled or never-arrived trains stay in Gold with null delay and null on_time | They are counted, but don't skew average delay or on-time % |
 | 2026-12-10 | Delay counts only when actual_at exists | A stop with no actual time didn't happen; its API difference is not a real delay |
 | 2026-12-10 | gold_train_legs written with replaceWhere per departure_date | Same rerun-safe pattern as Bronze |
+| 2026-12-10 | gold_train_legs accepted after a manual check of 9 Dec | 108 trains in both Silver scope and Gold; train 964 (TKU-HKI, worst of the day) shows 36 min in Gold and in the Digitraffic API |
