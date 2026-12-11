@@ -29,3 +29,9 @@
 | 2026-12-10 | Delay counts only when actual_at exists | A stop with no actual time didn't happen; its API difference is not a real delay |
 | 2026-12-10 | gold_train_legs written with replaceWhere per departure_date | Same rerun-safe pattern as Bronze |
 | 2026-12-10 | gold_train_legs accepted after a manual check of 9 Dec | 108 trains in both Silver scope and Gold; train 964 (TKU-HKI, worst of the day) shows 36 min in Gold and in the Digitraffic API |
+| 2026-12-11 | gold_route_daily = one row per day and route, built from gold_train_legs | Answers "which route is most punctual"; routes are directional (HKI-TPE and TPE-HKI apart), same as legs |
+| 2026-12-11 | gold_station_daily = one row per day and scope station, built from Silver departures | Answers "which station has the worst departure delays"; legs only hold arrival delay |
+| 2026-12-11 | Late departure = 5+ min late | Same threshold as on-time arrival |
+| 2026-12-11 | Route and station tables store counts next to percentages | Multi-day % = sum(on_time_trains) / sum(arrived); averaging daily % is wrong |
+| 2026-12-11 | Route and station tables written with replaceWhere per departure_date | Same rerun-safe pattern as gold_train_legs |
+| 2026-12-11 | Route and station tables accepted for 10 Dec | Cell 12 passed: 110 trains in routes = legs; station departures = Silver scope departures; cancelled, on-time and arrived totals match the day |
