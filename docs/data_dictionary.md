@@ -75,7 +75,7 @@ One row = one check in one run. Written by `notebooks/03_quality.ipynb`. Append-
 | checked_at | timestamp (UTC) | When the check ran |
 
 ### gold_train_legs (`workspace.fmi.gold_train_legs`)
-One row = one train's trip between scope stations on one day. Written by `notebooks/04_gold.ipynb`.
+One row = one train's leg on one day: the part of its trip between scope stations (first scope departure to last scope arrival). Written by `notebooks/04_gold.ipynb`.
 Key: departure_date, train_number. Only real stops (train_stopping) at HKI, TPE, TKU count.
 
 | Column | Type | Meaning |
@@ -92,4 +92,35 @@ Key: departure_date, train_number. Only real stops (train_stopping) at HKI, TPE,
 | arrival_delay_min | long | Delay at to_station; null if the train never arrived there |
 | on_time | boolean | arrival_delay_min < 5; null when the delay is null |
 
-Columns for the other gold tables are added here when each is built.
+### gold_route_daily (`workspace.fmi.gold_route_daily`)
+One row = one route on one day. Built from gold_train_legs in `notebooks/04_gold.ipynb`.
+Key: departure_date, route. Routes are directional: `HKI-TPE` and `TPE-HKI` are separate rows.
+
+| Column | Type | Meaning |
+|---|---|---|
+| departure_date | date | Train's departure date (Finnish local date) |
+| route | string | `from_station-to_station`, e.g. `HKI-TPE` |
+| trains | long | Legs on this route |
+| cancelled | long | Legs whose whole train was cancelled |
+| arrived | long | Legs with a real arrival (arrival_delay_min not null) |
+| on_time_trains | long | Legs under 5 min late at arrival |
+| avg_delay_min | double | Average arrival delay of arrived legs, 1 decimal |
+| max_delay_min | long | Largest arrival delay |
+| on_time_pct | double | 100 * on_time_trains / arrived, 1 decimal; null if arrived = 0 |
+
+Across days, compute % from the counts (sum(on_time_trains) / sum(arrived)), never by averaging on_time_pct.
+
+### gold_station_daily (`workspace.fmi.gold_station_daily`)
+One row = one scope station on one day. Built from Silver departures (real stops at HKI, TPE, TKU) in `notebooks/04_gold.ipynb`.
+Key: departure_date, station. Counts every departure from the station, including trains passing through to stations outside scope.
+
+| Column | Type | Meaning |
+|---|---|---|
+| departure_date | date | Train's departure date (Finnish local date) |
+| station | string | `HKI`, `TPE` or `TKU` |
+| departures | long | Scheduled departures |
+| departed | long | Departures with an actual time |
+| late_departures | long | Departures 5+ min late |
+| avg_delay_min | double | Average departure delay of departed trains, 1 decimal |
+| max_delay_min | long | Largest departure delay |
+| late_pct | double | 100 * late_departures / departed, 1 decimal; null if departed = 0 |
