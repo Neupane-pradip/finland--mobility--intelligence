@@ -38,3 +38,5 @@
 | 2026-12-13 | Backfill = 05_backfill runs the daily notebooks per day via dbutils.notebook.run | Reuses the tested pipeline; no second code path for old days |
 | 2026-12-13 | Backfill 15 days (28 Nov - 12 Dec), oldest first, stop at first failed day | Steadier numbers than one day; ~2 min per day fits Free Edition; finished days stay loaded |
 | 2026-12-13 | Rerun safety checked on one day (2026-12-05), not all 15 | Same write path for every day; row counts unchanged in all 5 tables after rerun |
+| 2026-12-13 | Daily Job fmi_daily = 5 chained notebook tasks (fetch, bronze, silver, quality, gold), no parameters | Empty run_date already means yesterday (Helsinki); a failed task shows which layer broke |
+| 2026-12-13 | Job runs 06:00 Europe/Helsinki, serverless; only fetch retries (2x, 5 min apart); email on failure | Trains past midnight have finished; API is sometimes slow; quality failure must stop the chain, not retry |
