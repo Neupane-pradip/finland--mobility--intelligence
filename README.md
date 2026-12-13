@@ -17,16 +17,16 @@ Run in order, each for one `run_date` (empty widget = yesterday, Helsinki time).
 | `02_silver` | One row per stop event into `silver_stop_events` (MERGE) |
 | `03_quality` | 5 checks on Silver, logged to `dq_results`; stops on failure |
 | `04_gold` | Builds `gold_train_legs`, `gold_route_daily`, `gold_station_daily` |
+| `05_backfill` | Runs `00_fetch`..`04_gold` for a range of days (default 15 ending yesterday), checks a rerun keeps row counts, answers Q1-Q3 for the range |
 
 ## Status
-Steps 0-5 done (setup, fetch raw data, Bronze, Silver, data quality gate, Gold metrics). Step 6 (safe reruns + 7 days of data) in progress. See [roadmap](docs/roadmap.md).
+Steps 0-6 done (setup, fetch raw data, Bronze, Silver, data quality gate, Gold metrics, 15-day backfill with safe reruns). Next: Step 7, daily Databricks Job. See [roadmap](docs/roadmap.md).
 
-## First results (10 Dec 2026, one day)
-- **Most punctual routes:** HKI-TKU, TKU-TPE and TPE-TKU, all 100% on time (under 5 min late).
-- **Least punctual routes:** HKI-TPE 68.8% and TPE-HKI 76.5% on time; worst delays 34 and 44 min.
-- **Worst station for departures:** Tampere (TPE), 20% of departures 5+ min late; Turku (TKU) had none.
-
-One day only; Step 6 loads 7 days for steadier numbers.
+## Results (28 Nov - 12 Dec 2026, 15 days)
+- **Arrival at last triangle station:** 1,603 trains, 2.0 min late on average, 87.4% on time (under 5 min late), worst 73 min.
+- **Most punctual route:** TKU-TPE 98.1% on time, then HKI-TKU 97.5%.
+- **Least punctual routes:** HKI-TPE 80.5% and TPE-HKI 85.7% on time; worst delays 67 and 73 min.
+- **Worst station for departures:** Tampere (TPE), 11.6% of departures 5+ min late; Helsinki (HKI) 4.3%, Turku (TKU) 3.2%.
 
 ## Docs
 - [Architecture](docs/architecture.md)

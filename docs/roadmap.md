@@ -8,7 +8,7 @@
 | 3 | Silver table | done |
 | 4 | Data quality checks | done |
 | 5 | Gold metrics | done |
-| 6 | Safe reruns + 7 days of data | in progress |
+| 6 | Safe reruns + 15 days of data | done |
 | 7 | Daily Databricks Job | planned |
 | 8 | Dashboard | planned |
 | 9 | Tests + CI | planned |
