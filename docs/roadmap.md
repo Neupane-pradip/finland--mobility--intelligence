@@ -9,7 +9,7 @@
 | 4 | Data quality checks | done |
 | 5 | Gold metrics | done |
 | 6 | Safe reruns + 15 days of data | done |
-| 7 | Daily Databricks Job | in progress |
+| 7 | Daily Databricks Job | done |
 | 8 | Dashboard | planned |
 | 9 | Tests + CI | planned |
 | 10 | README + portfolio | planned |

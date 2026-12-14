@@ -20,7 +20,7 @@ Run in order, each for one `run_date` (empty widget = yesterday, Helsinki time).
 | `05_backfill` | Runs `00_fetch`..`04_gold` for a range of days (default 15 ending yesterday), checks a rerun keeps row counts, answers Q1-Q3 for the range |
 
 ## Status
-Steps 0-6 done (setup, fetch raw data, Bronze, Silver, data quality gate, Gold metrics, 15-day backfill with safe reruns). Step 7 (daily Databricks Job) in progress. See [roadmap](docs/roadmap.md).
+Steps 0-7 done (setup, fetch raw data, Bronze, Silver, data quality gate, Gold metrics, 15-day backfill with safe reruns, daily Databricks Job `fmi_daily` at 06:00 Helsinki). Next: Step 8 (dashboard). See [roadmap](docs/roadmap.md).
 
 ## Results (28 Nov - 12 Dec 2026, 15 days)
 - **Arrival at last triangle station:** 1,603 trains, 2.0 min late on average, 87.4% on time (under 5 min late), worst 73 min.
