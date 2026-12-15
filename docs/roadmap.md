@@ -10,7 +10,7 @@
 | 5 | Gold metrics | done |
 | 6 | Safe reruns + 15 days of data | done |
 | 7 | Daily Databricks Job | done |
-| 8 | Dashboard | planned |
+| 8 | Dashboard | done |
 | 9 | Tests + CI | planned |
 | 10 | README + portfolio | planned |
 
