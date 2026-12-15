@@ -20,7 +20,12 @@ Run in order, each for one `run_date` (empty widget = yesterday, Helsinki time).
 | `05_backfill` | Runs `00_fetch`..`04_gold` for a range of days (default 15 ending yesterday), checks a rerun keeps row counts, answers Q1-Q3 for the range |
 
 ## Status
-Steps 0-7 done (setup, fetch raw data, Bronze, Silver, data quality gate, Gold metrics, 15-day backfill with safe reruns, daily Databricks Job `fmi_daily` at 06:00 Helsinki). Next: Step 8 (dashboard). See [roadmap](docs/roadmap.md).
+Steps 0-8 done (setup, fetch raw data, Bronze, Silver, data quality gate, Gold metrics, 15-day backfill with safe reruns, daily Databricks Job `fmi_daily` at 06:00 Helsinki, AI/BI dashboard). Next: Step 9 (tests + CI). See [roadmap](docs/roadmap.md).
+
+## Dashboard
+AI/BI dashboard `FMI Train Punctuality` ([source](FMI%20Train%20Punctuality.lvdash.json)), reading the Gold tables:
+latest day loaded, on-time % and average arrival delay by route, on-time % per day per route, late departures % by station, worst 20 arrivals.
+Bar charts and the table cover all loaded days; route and station % are computed from counts, never by averaging daily %.
 
 ## Results (28 Nov - 12 Dec 2026, 15 days)
 - **Arrival at last triangle station:** 1,603 trains, 2.0 min late on average, 87.4% on time (under 5 min late), worst 73 min.

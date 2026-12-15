@@ -40,3 +40,5 @@
 | 2026-12-13 | Rerun safety checked on one day (2026-12-05), not all 15 | Same write path for every day; row counts unchanged in all 5 tables after rerun |
 | 2026-12-13 | Daily Job fmi_daily = 5 chained notebook tasks (fetch, bronze, silver, quality, gold), no parameters | Empty run_date already means yesterday (Helsinki); a failed task shows which layer broke |
 | 2026-12-13 | Job runs 06:00 Europe/Helsinki, serverless; only fetch retries (2x, 5 min apart); email on failure | Trains past midnight have finished; API is sometimes slow; quality failure must stop the chain, not retry |
+| 2026-12-15 | Dashboard = Databricks AI/BI (Lakeview), 4 SQL datasets on Gold, file kept in the repo | Included in Free Edition; reads Gold directly; versioned with the code |
+| 2026-12-15 | Job trigger set as Advanced 06:00 Europe/Helsinki; Simple "every day" trigger removed | Simple trigger repeats at creation time (00:47), before late trains finish |
