@@ -1,0 +1,518 @@
+{
+  "datasets": [
+    {
+      "name": "ce3ff45e",
+      "displayName": "route_summary",
+      "queryLines": [
+        "SELECT route,\r\n",
+        "       COUNT(*)                                   AS trains,\r\n",
+        "       SUM(CAST(train_cancelled AS INT))          AS cancelled,\r\n",
+        "       COUNT(arrival_delay_min)                   AS arrived,\r\n",
+        "       ROUND(100 * AVG(CAST(on_time AS INT)), 1)  AS on_time_pct,\r\n",
+        "       ROUND(AVG(arrival_delay_min), 1)           AS avg_delay_min,\r\n",
+        "       MAX(arrival_delay_min)                     AS max_delay_min\r\n",
+        "FROM workspace.fmi.gold_train_legs\r\n",
+        "GROUP BY route\r\n",
+        "ORDER BY on_time_pct DESC"
+      ]
+    },
+    {
+      "name": "15d91450",
+      "displayName": "route_daily",
+      "queryLines": [
+        "SELECT departure_date, route, on_time_pct, avg_delay_min, trains\r\n",
+        "FROM workspace.fmi.gold_route_daily"
+      ]
+    },
+    {
+      "name": "97dc7b57",
+      "displayName": "station_summary",
+      "queryLines": [
+        "SELECT station,\r\n",
+        "       SUM(departures)                                      AS departures,\r\n",
+        "       SUM(late_departures)                                 AS late_departures,\r\n",
+        "       ROUND(100 * SUM(late_departures) / SUM(departed), 1) AS late_pct,\r\n",
+        "       MAX(max_delay_min)                                   AS max_delay_min\r\n",
+        "FROM workspace.fmi.gold_station_daily\r\n",
+        "GROUP BY station\r\n",
+        "ORDER BY late_pct DESC"
+      ]
+    },
+    {
+      "name": "33f69018",
+      "displayName": "worst_legs",
+      "queryLines": [
+        "SELECT departure_date, train_number, train_type, route, arrival_delay_min\r\n",
+        "FROM workspace.fmi.gold_train_legs\r\n",
+        "WHERE arrival_delay_min IS NOT NULL\r\n",
+        "ORDER BY arrival_delay_min DESC\r\n",
+        "LIMIT 20"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "21a1cb0b",
+      "displayName": "Overview",
+      "layout": [
+        {
+          "widget": {
+            "name": "latest-day-loaded",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "15d91450",
+                  "fields": [
+                    {
+                      "name": "max(departure_date)",
+                      "expression": "MAX(`departure_date`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "### <span style=\"text-align:center;display:block;\"><span style=\"font-weight:500;font-size:18px\">*Latest Day Loaded*</span></span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "sparkChart": {
+                "hide": true
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "max(departure_date)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "on-time-by-route",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ce3ff45e",
+                  "fields": [
+                    {
+                      "name": "route",
+                      "expression": "`route`"
+                    },
+                    {
+                      "name": "on_time_pct",
+                      "expression": "`on_time_pct`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-weight: 400;\">*&#32;On-Time % By Route*</span>",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "route",
+                  "displayName": "Route",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "on_time_pct",
+                  "displayName": "On-time %",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true,
+                  "showTotal": false
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 4,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "5a8188d2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ce3ff45e",
+                  "fields": [
+                    {
+                      "name": "route",
+                      "expression": "`route`"
+                    },
+                    {
+                      "name": "avg_delay_min",
+                      "expression": "`avg_delay_min`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-weight: 400;\">*Avg Arrival Delay By Route*</span>",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  {
+                    "themeColorType": "selectionColor"
+                  }
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "route",
+                  "displayName": "Route",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "avg_delay_min",
+                  "displayName": "Avg delay (min)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true,
+                  "showTotal": false
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "on-time-per-day",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "15d91450",
+                  "fields": [
+                    {
+                      "name": "route",
+                      "expression": "`route`"
+                    },
+                    {
+                      "name": "daily(departure_date)",
+                      "expression": "DATE_TRUNC(\"DAY\", `departure_date`)"
+                    },
+                    {
+                      "name": "avg(on_time_pct)",
+                      "expression": "AVG(`on_time_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "showDescription": false,
+                "title": {
+                  "value": "<span style=\"font-weight: 400;\">*On Time % Per Day*</span>",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "daily(departure_date)",
+                  "displayName": "Date",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(on_time_pct)",
+                  "displayName": "On-Time %",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "route",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 16,
+            "width": 12,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "late-departures-by-station",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "97dc7b57",
+                  "fields": [
+                    {
+                      "name": "station",
+                      "expression": "`station`"
+                    },
+                    {
+                      "name": "late_pct",
+                      "expression": "`late_pct`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-weight: 400;\">*Late Departures % By Station*</span>",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 7
+                  }
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "station",
+                  "displayName": "Station",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "late_pct",
+                  "displayName": "Late Departure %",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "worst-20-arrivals",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "33f69018",
+                  "fields": [
+                    {
+                      "name": "departure_date",
+                      "expression": "`departure_date`"
+                    },
+                    {
+                      "name": "route",
+                      "expression": "`route`"
+                    },
+                    {
+                      "name": "arrival_delay_min",
+                      "expression": "`arrival_delay_min`"
+                    },
+                    {
+                      "name": "train_number",
+                      "expression": "`train_number`"
+                    },
+                    {
+                      "name": "train_type",
+                      "expression": "`train_type`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "showDescription": true,
+                "title": {
+                  "value": "<span style=\"font-weight: 400;\">*Worst 20 Arrivals*</span>",
+                  "fields": []
+                },
+                "description": {
+                  "value": "\"All days, 28 Nov onward\"",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "departure_date",
+                    "displayName": "Departue_Date"
+                  },
+                  {
+                    "fieldName": "route",
+                    "contentAlignment": "left",
+                    "displayName": "Route"
+                  },
+                  {
+                    "fieldName": "arrival_delay_min",
+                    "contentAlignment": "center",
+                    "displayName": "Arrival_Delay_Mins"
+                  },
+                  {
+                    "fieldName": "train_number",
+                    "contentAlignment": "center",
+                    "displayName": "Train_Number"
+                  },
+                  {
+                    "fieldName": "train_type",
+                    "contentAlignment": "center",
+                    "displayName": "Train_Type"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 10,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "45ba7921",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "### <span style=\"text-align:center;display:block\">*FMI Train Punctuality*</span>\n",
+                    "\n",
+                    "<span style=\"text-align:center;display:block\"><span style=\"font-size: 14px;\">**Long distance trains between Helsinki (HKI), Tampere (TPE) and Turku (TKU). On time = less than 5 min late at arrival. Data: Digitraffic, updated daily at 06:00.**</span></span>\n",
+                    "<p>&nbsp;</p>\n"
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
