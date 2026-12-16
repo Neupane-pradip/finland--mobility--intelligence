@@ -1,0 +1,22 @@
+name: tests
+
+# Run on every push and every pull request, so a broken test shows before merging.
+on:
+  push:
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      # Get the repo's code onto GitHub's machine.
+      - uses: actions/checkout@v7
+
+
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.13"
+
+      - run: pip install -r requirements.txt
+
+      - run: pytest
