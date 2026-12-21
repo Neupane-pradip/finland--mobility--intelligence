@@ -4,3 +4,4 @@ idna==3.21
 requests==2.34.2
 urllib3==2.8.0
 pytest==9.2.0
+pyspark==4.3.0
