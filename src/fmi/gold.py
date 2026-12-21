@@ -39,3 +39,44 @@ def build_legs(stops: DataFrame) -> DataFrame:
             "departed_at", "arrived_at", "arrival_delay_min", "on_time",
         )
     )
+
+def build_routes(legs: DataFrame) -> DataFrame:
+    """One row per route per day: train counts, delays and on-time %."""
+    return (
+        legs.groupBy("departure_date", "route")
+        .agg(
+            F.count("*").alias("trains"),
+            # count() skips nulls: when() without otherwise() is null for non-matching rows.
+            F.count(F.when(F.col("train_cancelled"), 1)).alias("cancelled"),
+            # Only trains that really arrived have a delay.
+            F.count("arrival_delay_min").alias("arrived"),
+            F.count(F.when(F.col("on_time"), 1)).alias("on_time_trains"),
+            F.round(F.avg("arrival_delay_min"), 1).alias("avg_delay_min"),
+            F.max("arrival_delay_min").alias("max_delay_min"),
+        )
+        # A route where no train arrived has no on-time %, not a divide-by-zero error.
+        .withColumn("on_time_pct", F.when(F.col("arrived") > 0,
+            F.round(100 * F.col("on_time_trains") / F.col("arrived"), 1)))
+    )
+
+def build_stations(stops: DataFrame) -> DataFrame:
+    """One row per scope station per day: departure counts and delays."""
+    # Same rule as legs: a delay counts only if the train really left.
+    real_delay = F.when(F.col("actual_at").isNotNull(), F.col("delay_min"))
+
+    return (
+        stops.where(F.col("event_type") == "DEPARTURE")
+        .groupBy("departure_date", "station")
+        .agg(
+            F.count("*").alias("departures"),
+            # count() skips nulls, so this counts only trains that really left.
+            F.count(real_delay).alias("departed"),
+            # Same 5-min line as on-time arrivals: 5 or more = late.
+            F.count(F.when(real_delay >= ON_TIME_MIN, 1)).alias("late_departures"),
+            F.round(F.avg(real_delay), 1).alias("avg_delay_min"),
+            F.max(real_delay).alias("max_delay_min"),
+        )
+        # No train really left = no late %, not a divide-by-zero error.
+        .withColumn("late_pct", F.when(F.col("departed") > 0,
+            F.round(100 * F.col("late_departures") / F.col("departed"), 1)))
+    )
