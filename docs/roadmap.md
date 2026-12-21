@@ -11,7 +11,7 @@
 | 6 | Safe reruns + 15 days of data | done |
 | 7 | Daily Databricks Job | done |
 | 8 | Dashboard | done |
-| 9 | Tests + CI | planned |
+| 9 | Tests + CI | done |
 | 10 | README + portfolio | planned |
 
 ## Business questions

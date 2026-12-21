@@ -20,7 +20,23 @@ Run in order, each for one `run_date` (empty widget = yesterday, Helsinki time).
 | `05_backfill` | Runs `00_fetch`..`04_gold` for a range of days (default 15 ending yesterday), checks a rerun keeps row counts, answers Q1-Q3 for the range |
 
 ## Status
-Steps 0-8 done (setup, fetch raw data, Bronze, Silver, data quality gate, Gold metrics, 15-day backfill with safe reruns, daily Databricks Job `fmi_daily` at 06:00 Helsinki, AI/BI dashboard). Step 9 in progress: pytest tests for `resolve_run_date`, GitHub Actions CI, notebooks use the tested function. See [roadmap](docs/roadmap.md).
+Steps 0-9 done (setup, fetch raw data, Bronze, Silver, data quality gate, Gold metrics, 15-day backfill with safe reruns, daily Databricks Job `fmi_daily` at 06:00 Helsinki, AI/BI dashboard, tests + CI). Next: Step 10, README + portfolio. See [roadmap](docs/roadmap.md).
+
+## Tests
+Shared logic lives in `src/fmi/` and the notebooks import it, so the daily Job runs the same code the tests check.
+
+| Module | Tested rules |
+|---|---|
+| `dates.py` | empty widget = yesterday, spaces ignored, invalid dates fail |
+| `gold.py` | 5-min on-time rule, no actual arrival = no delay, on-time % and late % only count trains that really arrived or left |
+
+The Gold tests run a local Spark on a few hand-made rows. GitHub Actions runs `pytest` on every push and pull request (Python 3.13, Java 17).
+
+Run locally (needs Java 17+):
+```
+pip install -r requirements.txt
+pytest
+```
 
 ## Dashboard
 AI/BI dashboard `FMI Train Punctuality` ([source](FMI%20Train%20Punctuality.lvdash.json)), reading the Gold tables:

@@ -26,3 +26,12 @@ flowchart LR
 ## Scope
 Long-distance trains stopping at 2+ of Helsinki (HKI), Tampere (TPE), Turku (TKU).
 Bronze keeps all trains; filtering happens in Silver.
+
+## Code
+| Where | What |
+|---|---|
+| `notebooks/` | Read tables, call shared logic, write with replaceWhere/MERGE, check results |
+| `src/fmi/dates.py` | `resolve_run_date`: which day a run processes |
+| `src/fmi/gold.py` | `STATIONS`, `ON_TIME_MIN`, `build_legs`, `build_routes`, `build_stations` |
+| `tests/` | pytest on `src/fmi`; Gold tests use a local Spark and hand-made rows |
+| `.github/workflows/tests.yml` | Runs `pytest` on every push and pull request |
