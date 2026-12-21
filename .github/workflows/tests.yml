@@ -17,6 +17,13 @@ jobs:
         with:
           python-version: "3.13"
 
+      # PySpark 4.x runs on Java 17+; install the same Java as on your PC.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # requirements.txt now includes pyspark, so CI gets the same Spark as local.
       - run: pip install -r requirements.txt
 
       - run: pytest
