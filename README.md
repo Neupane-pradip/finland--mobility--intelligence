@@ -8,9 +8,9 @@ A daily Databricks pipeline fetches every train from the open Digitraffic API, c
 Scope (v1): long-distance trains stopping at 2+ of Helsinki (HKI), Tampere (TPE), Turku (TKU). On time = under 5 min late at arrival.
 
 ## Results (28 Nov - 21 Dec 2026, 24 days)
-- **Overall:** 2,596 trains, 2.7 min late on average, 84.3% on time, worst 146 min (IC 45, Helsinki-Tampere, 15 Dec).
+- **Overall:** 2,596 trains, 2.7 min late on average, 84.4% on time, worst 146 min (IC 45, Helsinki-Tampere, 15 Dec).
 - **Most punctual route:** Helsinki-Turku (HKI-TKU) 97.2% on time, 0.9 min average delay.
-- **Least punctual:** the Helsinki-Tampere line, both ways: HKI-TPE 76.5% and TPE-HKI 79.9% on time, 4.1 and 3.0 min average delay. It is also the busiest line: 1,583 of the 2,596 trains (61%).
+- **Least punctual:** the Helsinki-Tampere line, both ways: HKI-TPE 76.5% and TPE-HKI 80.3% on time, 4.1 and 3.0 min average delay. It is also the busiest line: 1,583 of the 2,596 trains (61%).
 - **Worst station for departures:** Tampere (TPE), 14.9% of departures 5+ min late; Helsinki (HKI) 5.1%, Turku (TKU) 3.5%.
 
 ![FMI Train Punctuality dashboard](docs/images/dashboard.png)
