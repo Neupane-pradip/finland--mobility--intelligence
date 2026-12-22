@@ -29,6 +29,7 @@ flowchart LR
 ```
 
 - **Daily Job** `fmi_daily` runs the 5 notebooks in order at 06:00 Helsinki time; a failure emails the owner.
+- **Late data lookback:** some arrival times reach the API after 06:00 (found with Delta time travel: 4 trains on 21 Dec had no arrival time at 06:00, all on time by the afternoon). A second job, `fmi_lookback`, reloads the day before yesterday at 07:00, so every day is corrected once its data is complete.
 - **Safe reruns:** every layer replaces one day (`replaceWhere`, `MERGE`), so rerunning a day never duplicates rows. Checked by rerunning a loaded day: row counts unchanged in all 5 tables.
 - **Quality gate:** 5 checks on Silver are logged to `dq_results`; if any fails, Gold is not built.
 - **Tested logic:** the Silver, quality and Gold rules live in `src/fmi/` and are unit-tested with Spark; the notebooks import the same code.
