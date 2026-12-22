@@ -16,6 +16,8 @@ jobs:
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.13"
+          # Keep pip downloads (pyspark is ~450 MB) between runs instead of fetching each time.
+          cache: pip
 
       # PySpark 4.x runs on Java 17+; install the same Java as on your PC.
       - uses: actions/setup-java@v5
