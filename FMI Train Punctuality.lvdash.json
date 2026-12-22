@@ -291,7 +291,7 @@
                 },
                 "y": {
                   "fieldName": "avg(on_time_pct)",
-                  "displayName": "On-Time %",
+                  "displayName": "On-time %",
                   "scale": {
                     "type": "quantitative"
                   }
@@ -442,7 +442,7 @@
                 "columns": [
                   {
                     "fieldName": "departure_date",
-                    "displayName": "Departue_Date"
+                    "displayName": "Departure date"
                   },
                   {
                     "fieldName": "route",
@@ -452,17 +452,17 @@
                   {
                     "fieldName": "arrival_delay_min",
                     "contentAlignment": "center",
-                    "displayName": "Arrival_Delay_Mins"
+                    "displayName": "Arrival delay (min)"
                   },
                   {
                     "fieldName": "train_number",
                     "contentAlignment": "center",
-                    "displayName": "Train_Number"
+                    "displayName": "Train"
                   },
                   {
                     "fieldName": "train_type",
                     "contentAlignment": "center",
-                    "displayName": "Train_Type"
+                    "displayName": "Type"
                   }
                 ]
               },
