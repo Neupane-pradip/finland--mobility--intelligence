@@ -15,13 +15,16 @@ def row(hour, event="ARRIVAL", delay=0):
 
 def test_each_check_counts_only_its_own_bad_rows(spark):
     # Arrange: one clean row, its exact duplicate, one wild delay,
-    # one unknown event type, and one null delay (allowed).
+    # one unknown event type, one null delay (allowed), and one null key column.
     day = spark.createDataFrame([
         row(8),
         row(8),                 # duplicate key
         row(9, delay=700),      # 700 min late: data error
         row(10, event="STOP"),  # not ARRIVAL or DEPARTURE
         row(11, delay=None),    # no actual time yet: must pass
+        # Null key column: MERGE couldn't match it on rerun. It must not
+        # also count as a bad event type, since null isn't "not ARRIVAL".
+        row(12, event=None),
     ], COLUMNS)
 
     # Act: run all 5 checks.
@@ -31,7 +34,7 @@ def test_each_check_counts_only_its_own_bad_rows(spark):
     assert checks == {
         "rows_exist": 0,
         "key_unique": 1,
-        "key_not_null": 0,
+        "key_not_null": 1,
         "event_type_valid": 1,
         "delay_reasonable": 1,
     }
