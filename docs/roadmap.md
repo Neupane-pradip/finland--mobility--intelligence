@@ -12,7 +12,7 @@
 | 7 | Daily Databricks Job | done |
 | 8 | Dashboard | done |
 | 9 | Tests + CI | done |
-| 10 | README + portfolio | planned |
+| 10 | README + portfolio | done |
 
 ## Business questions
 1. How late does each train reach its last triangle station?

@@ -1,10 +1,39 @@
 # Finland Mobility Intelligence
 
-Daily data pipeline on Databricks Free Edition for Finnish railway punctuality.
+[![tests](https://github.com/Neupane-pradip/finland--mobility--intelligence/actions/workflows/tests.yml/badge.svg)](https://github.com/Neupane-pradip/finland--mobility--intelligence/actions/workflows/tests.yml)
 
-Digitraffic railway API -> Bronze -> Silver -> Quality -> Gold -> Dashboard
+How punctual are Finland's long-distance trains between Helsinki, Tampere and Turku?
+A daily Databricks pipeline fetches every train from the open Digitraffic API, cleans and checks the data, and publishes punctuality metrics to a dashboard every morning at 06:00.
 
-Scope (v1): long-distance trains stopping at 2+ of Helsinki (HKI), Tampere (TPE), Turku (TKU).
+Scope (v1): long-distance trains stopping at 2+ of Helsinki (HKI), Tampere (TPE), Turku (TKU). On time = under 5 min late at arrival.
+
+## Results (28 Nov - 21 Dec 2026, 24 days)
+- **Overall:** 2,596 trains, 2.7 min late on average, 84.3% on time, worst 146 min (IC 45, Helsinki-Tampere, 15 Dec).
+- **Most punctual route:** Helsinki-Turku (HKI-TKU) 97.2% on time, 0.9 min average delay.
+- **Least punctual:** the Helsinki-Tampere line, both ways: HKI-TPE 76.5% and TPE-HKI 79.8% on time, 4.1 and 3.0 min average delay. It is also the busiest line: 1,583 of the 2,596 trains (61%).
+- **Worst station for departures:** Tampere (TPE), 15.0% of departures 5+ min late; Helsinki (HKI) 5.1%, Turku (TKU) 3.5%.
+
+![FMI Train Punctuality dashboard](docs/images/dashboard.png)
+
+## How it works
+```mermaid
+flowchart LR
+    A[Digitraffic API] --> B[Fetch yesterday<br/>Databricks task]
+    B --> C[Volume<br/>raw JSON Lines]
+    C --> D[Bronze]
+    D --> E[Silver]
+    E --> F{Quality gate}
+    F -->|pass| G[Gold]
+    F -->|fail| X[Stop + email]
+    G --> H[Dashboard]
+```
+
+- **Daily Job** `fmi_daily` runs the 5 notebooks in order at 06:00 Helsinki time; a failure emails the owner.
+- **Safe reruns:** every layer replaces one day (`replaceWhere`, `MERGE`), so rerunning a day never duplicates rows. Checked by rerunning a loaded day: row counts unchanged in all 5 tables.
+- **Quality gate:** 5 checks on Silver are logged to `dq_results`; if any fails, Gold is not built.
+- **Tested logic:** the Gold rules live in `src/fmi/` and are unit-tested with Spark; the notebooks import the same code.
+
+**Stack:** Databricks Free Edition (serverless), PySpark, Delta Lake, Unity Catalog, Databricks Jobs, AI/BI dashboard, pytest, GitHub Actions.
 
 ## Notebooks
 Run in order, each for one `run_date` (empty widget = yesterday, Helsinki time).
@@ -19,9 +48,6 @@ Run in order, each for one `run_date` (empty widget = yesterday, Helsinki time).
 | `04_gold` | Builds `gold_train_legs`, `gold_route_daily`, `gold_station_daily` |
 | `05_backfill` | Runs `00_fetch`..`04_gold` for a range of days (default 15 ending yesterday), checks a rerun keeps row counts, answers Q1-Q3 for the range |
 
-## Status
-Steps 0-9 done (setup, fetch raw data, Bronze, Silver, data quality gate, Gold metrics, 15-day backfill with safe reruns, daily Databricks Job `fmi_daily` at 06:00 Helsinki, AI/BI dashboard, tests + CI). Next: Step 10, README + portfolio. See [roadmap](docs/roadmap.md).
-
 ## Tests
 Shared logic lives in `src/fmi/` and the notebooks import it, so the daily Job runs the same code the tests check.
 
@@ -30,7 +56,7 @@ Shared logic lives in `src/fmi/` and the notebooks import it, so the daily Job r
 | `dates.py` | empty widget = yesterday, spaces ignored, invalid dates fail |
 | `gold.py` | 5-min on-time rule, no actual arrival = no delay, on-time % and late % only count trains that really arrived or left |
 
-The Gold tests run a local Spark on a few hand-made rows. GitHub Actions runs `pytest` on every push and pull request (Python 3.13, Java 17).
+The Gold tests run a local Spark on a few hand-made rows. GitHub Actions runs `pytest` on every push and pull request (Python 3.13, Java 17), and `main` only accepts changes that pass.
 
 Run locally (needs Java 17+):
 ```
@@ -41,13 +67,7 @@ pytest
 ## Dashboard
 AI/BI dashboard `FMI Train Punctuality` ([source](FMI%20Train%20Punctuality.lvdash.json)), reading the Gold tables:
 latest day loaded, on-time % and average arrival delay by route, on-time % per day per route, late departures % by station, worst 20 arrivals.
-Bar charts and the table cover all loaded days; route and station % are computed from counts, never by averaging daily %.
-
-## Results (28 Nov - 17 Dec 2026, 20 days)
-- **Arrival at last triangle station:** 2,153 trains, 2.5 min late on average, 84.4% on time (under 5 min late), worst 146 min.
-- **Most punctual route:** HKI-TKU 97.0% on time, then TKU-TPE 93.9%.
-- **Least punctual routes:** HKI-TPE 76.8% and TPE-HKI 80.4% on time; worst delays 146 and 73 min.
-- **Worst station for departures:** Tampere (TPE), 15.1% of departures 5+ min late; Helsinki (HKI) 5.5%, Turku (TKU) 3.5%.
+Route and station % are computed from summed counts, never by averaging daily %, so busy days weigh more.
 
 ## Docs
 - [Architecture](docs/architecture.md)
