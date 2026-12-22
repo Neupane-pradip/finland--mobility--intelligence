@@ -10,8 +10,8 @@ Scope (v1): long-distance trains stopping at 2+ of Helsinki (HKI), Tampere (TPE)
 ## Results (28 Nov - 21 Dec 2026, 24 days)
 - **Overall:** 2,596 trains, 2.7 min late on average, 84.3% on time, worst 146 min (IC 45, Helsinki-Tampere, 15 Dec).
 - **Most punctual route:** Helsinki-Turku (HKI-TKU) 97.2% on time, 0.9 min average delay.
-- **Least punctual:** the Helsinki-Tampere line, both ways: HKI-TPE 76.5% and TPE-HKI 79.8% on time, 4.1 and 3.0 min average delay. It is also the busiest line: 1,583 of the 2,596 trains (61%).
-- **Worst station for departures:** Tampere (TPE), 15.0% of departures 5+ min late; Helsinki (HKI) 5.1%, Turku (TKU) 3.5%.
+- **Least punctual:** the Helsinki-Tampere line, both ways: HKI-TPE 76.5% and TPE-HKI 79.9% on time, 4.1 and 3.0 min average delay. It is also the busiest line: 1,583 of the 2,596 trains (61%).
+- **Worst station for departures:** Tampere (TPE), 14.9% of departures 5+ min late; Helsinki (HKI) 5.1%, Turku (TKU) 3.5%.
 
 ![FMI Train Punctuality dashboard](docs/images/dashboard.png)
 
@@ -31,7 +31,7 @@ flowchart LR
 - **Daily Job** `fmi_daily` runs the 5 notebooks in order at 06:00 Helsinki time; a failure emails the owner.
 - **Safe reruns:** every layer replaces one day (`replaceWhere`, `MERGE`), so rerunning a day never duplicates rows. Checked by rerunning a loaded day: row counts unchanged in all 5 tables.
 - **Quality gate:** 5 checks on Silver are logged to `dq_results`; if any fails, Gold is not built.
-- **Tested logic:** the Gold rules live in `src/fmi/` and are unit-tested with Spark; the notebooks import the same code.
+- **Tested logic:** the Silver, quality and Gold rules live in `src/fmi/` and are unit-tested with Spark; the notebooks import the same code.
 
 **Stack:** Databricks Free Edition (serverless), PySpark, Delta Lake, Unity Catalog, Databricks Jobs, AI/BI dashboard, pytest, GitHub Actions.
 
@@ -54,9 +54,11 @@ Shared logic lives in `src/fmi/` and the notebooks import it, so the daily Job r
 | Module | Tested rules |
 |---|---|
 | `dates.py` | empty widget = yesterday, spaces ignored, invalid dates fail |
+| `silver.py` | only trains stopping at 2+ scope stations are kept; passing through a station doesn't count |
+| `quality.py` | each of the 5 checks catches only its own bad rows; null delay (no actual time yet) passes; an empty day fails |
 | `gold.py` | 5-min on-time rule, no actual arrival = no delay, on-time % and late % only count trains that really arrived or left |
 
-The Gold tests run a local Spark on a few hand-made rows. GitHub Actions runs `pytest` on every push and pull request (Python 3.13, Java 17), and `main` only accepts changes that pass.
+The Spark tests run a local Spark on a few hand-made rows. GitHub Actions runs `pytest` on every push and pull request (Python 3.13, Java 17), and `main` only accepts changes that pass.
 
 Run locally (needs Java 17+):
 ```

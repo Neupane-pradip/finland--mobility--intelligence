@@ -45,3 +45,4 @@
 | 2026-12-16 | Shared logic in `src/fmi/`, notebooks add `../src` to `sys.path` and import it | Notebooks and CI run the same tested code; no package build needed |
 | 2026-12-21 | Gold logic as DataFrame-in, DataFrame-out functions (`build_legs`, `build_routes`, `build_stations`); notebooks keep reading, writing and checks | Functions can be tested on hand-made rows without tables; `STATIONS` now one copy for Silver and Gold |
 | 2026-12-21 | Spark tests on local Spark (Java 17 + `pyspark==4.3.0`), not on Databricks | CI needs no workspace token or compute; fixed rows give known answers; ~20 s Spark start paid once per run |
+| 2026-12-22 | Silver scope filter and the 5 quality checks moved to `src/fmi/silver.py` and `quality.py` with tests; Silver key shared as `SILVER_KEY` | Same pattern as Gold; the gate decides whether Gold runs, so its rules need tests too |
