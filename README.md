@@ -16,17 +16,7 @@ Scope (v1): long-distance trains stopping at 2+ of Helsinki (HKI), Tampere (TPE)
 ![FMI Train Punctuality dashboard](docs/images/dashboard.png)
 
 ## How it works
-```mermaid
-flowchart LR
-    A[Digitraffic API] --> B[Fetch yesterday<br/>Databricks task]
-    B --> C[Volume<br/>raw JSON Lines]
-    C --> D[Bronze]
-    D --> E[Silver]
-    E --> F{Quality gate}
-    F -->|pass| G[Gold]
-    F -->|fail| X[Stop + email]
-    G --> H[Dashboard]
-```
+![Pipeline architecture](docs/images/architecture.png)
 
 - **Daily Job** `fmi_daily` runs the 5 notebooks in order at 06:00 Helsinki time; a failure emails the owner.
 - **Late data lookback:** some arrival times reach the API after 06:00 (found with Delta time travel: 4 trains on 21 Dec had no arrival time at 06:00, all on time by the afternoon). A second job, `fmi_lookback`, reloads the day before yesterday at 07:00, so every day is corrected once its data is complete.
