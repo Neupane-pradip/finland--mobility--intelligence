@@ -38,6 +38,7 @@ Run in order, each for one `run_date` (empty widget = yesterday, Helsinki time).
 | `03_quality` | 5 checks on Silver, logged to `dq_results`; stops on failure |
 | `04_gold` | Builds `gold_train_legs`, `gold_route_daily`, `gold_station_daily` |
 | `05_backfill` | Runs `00_fetch`..`04_gold` for a range of days (default 15 ending yesterday), checks a rerun keeps row counts, answers Q1-Q3 for the range |
+| `06_table_docs` | Writes the table and column descriptions from `docs/data_dictionary.md` into Unity Catalog, after checking they match the tables (run after a schema change) |
 
 ## Tests
 Shared logic lives in `src/fmi/` and the notebooks import it, so the daily Job runs the same code the tests check.
@@ -48,6 +49,7 @@ Shared logic lives in `src/fmi/` and the notebooks import it, so the daily Job r
 | `silver.py` | only trains stopping at 2+ scope stations are kept; passing through a station doesn't count |
 | `quality.py` | each of the 5 checks catches only its own bad rows; null delay (no actual time yet) passes; an empty day fails |
 | `gold.py` | 5-min on-time rule, no actual arrival = no delay, on-time % and late % only count trains that really arrived or left |
+| `table_docs.py` | the data dictionary is read into table and column descriptions, notes after a table are kept, quotes are escaped in SQL |
 
 The Spark tests run a local Spark on a few hand-made rows. GitHub Actions runs `pytest` on every push and pull request (Python 3.13, Java 17), and `main` only accepts changes that pass.
 

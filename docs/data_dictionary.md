@@ -84,13 +84,13 @@ Key: departure_date, train_number. Only real stops (train_stopping) at HKI, TPE,
 | train_number | long | Train number; unique per departure_date |
 | train_type | string | e.g. `IC`, `S` |
 | train_cancelled | boolean | Whole train cancelled |
-| route | string | `from_station-to_station`, e.g. `HKI-TPE` |
+| route | string | `from_station-to_station`, e.g. `HKI-TPE` (HKI = Helsinki, TPE = Tampere, TKU = Turku) |
 | from_station | string | First scope station the train departs from |
 | to_station | string | Last scope station the train arrives at |
 | departed_at | timestamp (UTC) | Planned departure from from_station |
 | arrived_at | timestamp (UTC) | Planned arrival at to_station |
 | arrival_delay_min | long | Delay at to_station; null if the train never arrived there |
-| on_time | boolean | arrival_delay_min < 5; null when the delay is null |
+| on_time | boolean | arrival_delay_min < 5; null when the train was cancelled or never arrived, so count it in trains but not in on-time % |
 
 ### gold_route_daily (`workspace.fmi.gold_route_daily`)
 One row = one route on one day. Built from gold_train_legs in `notebooks/04_gold.ipynb`.
@@ -99,7 +99,7 @@ Key: departure_date, route. Routes are directional: `HKI-TPE` and `TPE-HKI` are 
 | Column | Type | Meaning |
 |---|---|---|
 | departure_date | date | Train's departure date (Finnish local date) |
-| route | string | `from_station-to_station`, e.g. `HKI-TPE` |
+| route | string | `from_station-to_station`, e.g. `HKI-TPE` (HKI = Helsinki, TPE = Tampere, TKU = Turku) |
 | trains | long | Legs on this route |
 | cancelled | long | Legs whose whole train was cancelled |
 | arrived | long | Legs with a real arrival (arrival_delay_min not null) |
@@ -117,7 +117,7 @@ Key: departure_date, station. Counts every departure from the station, including
 | Column | Type | Meaning |
 |---|---|---|
 | departure_date | date | Train's departure date (Finnish local date) |
-| station | string | `HKI`, `TPE` or `TKU` |
+| station | string | `HKI` (Helsinki), `TPE` (Tampere) or `TKU` (Turku) |
 | departures | long | Scheduled departures |
 | departed | long | Departures with an actual time |
 | late_departures | long | Departures 5+ min late |
