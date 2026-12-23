@@ -40,5 +40,6 @@ Bronze keeps all trains; filtering happens in Silver.
 | `src/fmi/silver.py` | `SILVER_KEY`, `keep_scope_trains`: trains stopping at 2+ scope stations |
 | `src/fmi/quality.py` | `run_checks`: the 5 quality checks, failed-row count per check |
 | `src/fmi/gold.py` | `STATIONS`, `ON_TIME_MIN`, `build_legs`, `build_routes`, `build_stations` |
+| `src/fmi/table_docs.py` | `parse_dictionary`, `comment_sql`: data dictionary into Unity Catalog descriptions |
 | `tests/` | pytest on `src/fmi`; Spark tests use a local Spark and hand-made rows |
 | `.github/workflows/tests.yml` | Runs `pytest` on every push and pull request |
