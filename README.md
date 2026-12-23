@@ -62,6 +62,10 @@ AI/BI dashboard `FMI Train Punctuality` ([source](FMI%20Train%20Punctuality.lvda
 latest day loaded, on-time % and average arrival delay by route, on-time % per day per route, late departures % by station, worst 20 arrivals.
 Route and station % are computed from summed counts, never by averaging daily %, so busy days weigh more.
 
+## Next steps
+- **Genie Agent** on the Gold tables: ask punctuality questions in plain English, with a benchmark of known answers to measure accuracy (in progress).
+- **All of Finland and delay causes:** Bronze already holds every train in Finland and its delay-cause codes (98-99% of late trains carry one). Plan in the [roadmap](docs/roadmap.md#future-work-all-of-finland-and-delay-causes).
+
 ## Docs
 - [Architecture](docs/architecture.md)
 - [Roadmap](docs/roadmap.md)
