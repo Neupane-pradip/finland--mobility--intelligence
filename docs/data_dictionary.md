@@ -99,7 +99,7 @@ Key: departure_date, route. Routes are directional: `HKI-TPE` and `TPE-HKI` are 
 | Column | Type | Meaning |
 |---|---|---|
 | departure_date | date | Train's departure date (Finnish local date) |
-| route | string | `from_station-to_station`, e.g. `HKI-TPE` |
+| route | string | `from_station-to_station`, e.g. `HKI-TPE` (HKI = Helsinki, TPE = Tampere, TKU = Turku) |
 | trains | long | Legs on this route |
 | cancelled | long | Legs whose whole train was cancelled |
 | arrived | long | Legs with a real arrival (arrival_delay_min not null) |
