@@ -1,0 +1,279 @@
+{
+  "version": 2,
+  "config": {},
+  "data_sources": {
+    "tables": [
+      {
+        "identifier": "workspace.fmi.gold_route_daily"
+      },
+      {
+        "identifier": "workspace.fmi.gold_station_daily"
+      },
+      {
+        "identifier": "workspace.fmi.gold_train_legs"
+      }
+    ]
+  },
+  "instructions": {
+    "text_instructions": [
+      {
+        "id": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6",
+        "content": [
+          "Scope: long-distance passenger trains in Finland that stop at two or more of the three scope stations: Helsinki (HKI), Tampere (TPE) and Turku (TKU). All punctuality, delay and train-volume questions use this scope; the gold tables are already filtered to it.\n",
+          "On time: a train counts as on time when it arrives less than 5 minutes late at its destination station.\n",
+          "Aggregating over multiple days: use the 'On-time % (aggregate)' and 'Late % (aggregate)' measures, which sum the underlying counts before dividing. Never average the daily on_time_pct or late_pct columns across days, because that weights days with few trains as much as busy days.\n",
+          "Missing arrival times: a null arrival_delay_min means the train never arrived at that station. Such legs still count in the trains totals, but must be excluded from delay averages and on-time percentages; the arrived column counts only legs with a real arrival.\n",
+          "Coverage limits: the data has no delay causes, no commuter trains, and no cities other than Helsinki, Tampere and Turku. If a question asks about any of these, say plainly that this data does not cover it; do not guess.\n",
+          "Routes have a direction: HKI-TPE and TPE-HKI are different routes. If the user names two cities without specifying a direction, show both directions.\n",
+          "'Late' means arrival delay when the question is about a route, and departure delay when it is about a station.\n",
+          "For average delay over more than one day, always average arrival_delay_min from gold_train_legs. Never average avg_delay_min from gold_route_daily or gold_station_daily across days.\n",
+          "departed_at and arrived_at in gold_train_legs are PLANNED (scheduled) times, not actual times, despite their names. Never subtract the delay from them.\n",
+          "The actual arrival time is not stored. Estimate it as arrived_at plus arrival_delay_min minutes, and say it is approximate. If arrival_delay_min is null, the train never arrived.\n",
+          "The actual departure time of a single train is not available. Say so if asked.\n",
+          "departed_at and arrived_at are stored in UTC. Show them with from_utc_timestamp(column, 'Europe/Helsinki') and label them \"Helsinki time\".\n",
+          "Always state the date range used in the answer.\n",
+          "departure_date is the day the train left its FIRST station, in Finnish time, which can be outside the three cities. Night trains (type PYO) often arrive the next day. Always show the date together with the time, taken from the converted Helsinki timestamp. Never explain a date difference as a time zone effect.\n",
+          "If someone asks for the \"latest\" train, say whether you mean the last to arrive or the most delayed.\n"
+        ]
+      }
+    ],
+    "example_question_sqls": [
+      {
+        "id": "d1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d9",
+        "question": [
+          "When was a train due to arrive, and when did it actually arrive?"
+        ],
+        "sql": [
+          "-- arrived_at is the planned time, so the delay is added to it\n",
+          "SELECT l.departure_date, l.train_number, l.to_station,\n",
+          "       from_utc_timestamp(l.arrived_at, 'Europe/Helsinki') AS planned_arrival,\n",
+          "       from_utc_timestamp(l.arrived_at + make_interval(0, 0, 0, 0, 0, l.arrival_delay_min), 'Europe/Helsinki') AS approx_actual_arrival,\n",
+          "       l.arrival_delay_min\n",
+          "FROM workspace.fmi.gold_train_legs AS l\n",
+          "WHERE l.departure_date = '2026-12-16'\n",
+          "  AND l.train_number = 59"
+        ],
+        "usage_guidance": [
+          "Use when the user asks when a train was due or when it actually arrived. arrived_at is the planned arrival; the actual arrival is not stored, so estimate it by adding arrival_delay_min minutes and label it approximate."
+        ]
+      }
+    ],
+    "sql_snippets": {
+      "measures": [
+        {
+          "id": "b1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d7",
+          "alias": "on_time_pct",
+          "sql": [
+            "100.0 * SUM(on_time_trains) / NULLIF(SUM(arrived), 0)"
+          ],
+          "display_name": "On-time % (aggregate)",
+          "instruction": [
+            "Percentage of arrived legs that were less than 5 minutes late, aggregated from workspace.fmi.gold_route_daily. Always sum on_time_trains and arrived first, then divide. Never average the daily on_time_pct column across days, because that weights days with few trains as much as busy days."
+          ],
+          "synonyms": [
+            "punctuality",
+            "on-time share",
+            "share of on-time trains"
+          ]
+        },
+        {
+          "id": "b1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d8",
+          "alias": "late_pct",
+          "sql": [
+            "100.0 * SUM(late_departures) / NULLIF(SUM(departed), 0)"
+          ],
+          "display_name": "Late % (aggregate)",
+          "instruction": [
+            "Percentage of actual departures that were 5 or more minutes late, aggregated from workspace.fmi.gold_station_daily. Always sum late_departures and departed first, then divide. Never average the daily late_pct column across days."
+          ],
+          "synonyms": [
+            "late departure share",
+            "percentage of late departures"
+          ]
+        },
+        {
+          "id": "e1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d1",
+          "alias": "avg_delay_min",
+          "sql": [
+            "AVG(arrival_delay_min)"
+          ],
+          "display_name": "Average arrival delay (min)",
+          "instruction": [
+            "Average arrival delay in minutes from workspace.fmi.gold_train_legs, over the requested date range and route. AVG automatically leaves out trains whose arrival_delay_min is null. Never average the daily avg_delay_min columns from gold_route_daily or gold_station_daily across days."
+          ],
+          "synonyms": [
+            "mean delay",
+            "average lateness",
+            "how late on average"
+          ]
+        }
+      ]
+    }
+  },
+  "benchmarks": {
+    "questions": [
+      {
+        "id": "c1b2c3d4e5f6a7b8c9d0e1f2a3b40009",
+        "question": [
+          "How punctual were trains from Helsinki to Turku from 28 November to 24 December 2026, and how late were they on average?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT ROUND(100.0 * SUM(CASE WHEN l.on_time THEN 1 ELSE 0 END) / NULLIF(COUNT(l.arrival_delay_min), 0), 1) AS on_time_pct,\n",
+              "       ROUND(AVG(l.arrival_delay_min), 2) AS avg_delay_min\n",
+              "FROM workspace.fmi.gold_train_legs AS l\n",
+              "WHERE l.route = 'HKI-TKU'\n",
+              "  AND l.departure_date BETWEEN '2026-11-28' AND '2026-12-24'"
+            ]
+          }
+        ],
+        "evaluation_note": [
+          "Expected results: 97.2% on time (348 of 358) and 0.95 min average delay. On-time % may equivalently come from summed counts in gold_route_daily; the average delay must be AVG(arrival_delay_min) over legs, not the average of daily averages (1.19)."
+        ]
+      },
+      {
+        "id": "c1b2c3d4e5f6a7b8c9d0e1f2a3b40008",
+        "question": [
+          "Which train arrived the latest from 28 Nov to 21 Dec 2026?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT departure_date, train_number, train_type, route, arrival_delay_min\n",
+              "FROM workspace.fmi.gold_train_legs\n",
+              "WHERE departure_date BETWEEN '2026-11-28' AND '2026-12-21'\n",
+              "ORDER BY arrival_delay_min DESC\n",
+              "LIMIT 1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "c1b2c3d4e5f6a7b8c9d0e1f2a3b40007",
+        "question": [
+          "Which station had the highest share of late departures from 28 Nov to 21 Dec 2026?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT station, ROUND(100.0 * SUM(late_departures) / SUM(departed), 1) AS late_pct\n",
+              "FROM workspace.fmi.gold_station_daily\n",
+              "WHERE departure_date BETWEEN '2026-11-28' AND '2026-12-21'\n",
+              "GROUP BY station\n",
+              "ORDER BY late_pct DESC\n",
+              "LIMIT 1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "c1b2c3d4e5f6a7b8c9d0e1f2a3b40006",
+        "question": [
+          "What was the average arrival delay from Tampere to Helsinki from 28 Nov to 21 Dec 2026?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT ROUND(AVG(arrival_delay_min), 1) AS avg_delay_min\n",
+              "FROM workspace.fmi.gold_train_legs\n",
+              "WHERE route = 'TPE-HKI'\n",
+              "  AND departure_date BETWEEN '2026-11-28' AND '2026-12-21'"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "c1b2c3d4e5f6a7b8c9d0e1f2a3b40005",
+        "question": [
+          "What was the on-time percentage from Helsinki to Tampere from 28 Nov to 21 Dec 2026?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT ROUND(100.0 * SUM(on_time_trains) / SUM(arrived), 1) AS on_time_pct\n",
+              "FROM workspace.fmi.gold_route_daily\n",
+              "WHERE route = 'HKI-TPE'\n",
+              "  AND departure_date BETWEEN '2026-11-28' AND '2026-12-21'"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "c1b2c3d4e5f6a7b8c9d0e1f2a3b40004",
+        "question": [
+          "Which route was most punctual from 28 Nov to 21 Dec 2026?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT route, ROUND(100.0 * SUM(on_time_trains) / SUM(arrived), 1) AS on_time_pct\n",
+              "FROM workspace.fmi.gold_route_daily\n",
+              "WHERE departure_date BETWEEN '2026-11-28' AND '2026-12-21'\n",
+              "GROUP BY route\n",
+              "ORDER BY on_time_pct DESC, route\n",
+              "LIMIT 1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "c1b2c3d4e5f6a7b8c9d0e1f2a3b40003",
+        "question": [
+          "What was the average arrival delay from 28 Nov to 21 Dec 2026?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT ROUND(AVG(arrival_delay_min), 1) AS avg_delay_min\n",
+              "FROM workspace.fmi.gold_train_legs\n",
+              "WHERE departure_date BETWEEN '2026-11-28' AND '2026-12-21'"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "c1b2c3d4e5f6a7b8c9d0e1f2a3b40002",
+        "question": [
+          "What percentage of trains arrived on time from 28 Nov to 21 Dec 2026?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT ROUND(100.0 * SUM(on_time_trains) / SUM(arrived), 1) AS on_time_pct\n",
+              "FROM workspace.fmi.gold_route_daily\n",
+              "WHERE departure_date BETWEEN '2026-11-28' AND '2026-12-21'"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "c1b2c3d4e5f6a7b8c9d0e1f2a3b40001",
+        "question": [
+          "How many trains ran in the data from 28 Nov to 24 Dec 2026, including cancelled ones?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT\n",
+              "  COUNT(*) AS trains_including_cancelled\n",
+              "FROM\n",
+              "  workspace.fmi.gold_train_legs\n",
+              "WHERE\n",
+              "  departure_date BETWEEN '2026-11-28' AND '2026-12-24'"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -24,7 +24,7 @@ Scope (v1): long-distance trains stopping at 2+ of Helsinki (HKI), Tampere (TPE)
 - **Quality gate:** 5 checks on Silver are logged to `dq_results`; if any fails, Gold is not built.
 - **Tested logic:** the Silver, quality and Gold rules live in `src/fmi/` and are unit-tested with Spark; the notebooks import the same code.
 
-**Stack:** Databricks Free Edition (serverless), PySpark, Delta Lake, Unity Catalog, Databricks Jobs, AI/BI dashboard, pytest, GitHub Actions.
+**Stack:** Databricks Free Edition (serverless), PySpark, Delta Lake, Unity Catalog, Databricks Jobs, AI/BI dashboard, Genie Agent, pytest, GitHub Actions.
 
 ## Notebooks
 Run in order, each for one `run_date` (empty widget = yesterday, Helsinki time).
@@ -64,8 +64,14 @@ AI/BI dashboard `FMI Train Punctuality` ([source](FMI%20Train%20Punctuality.lvda
 latest day loaded, on-time % and average arrival delay by route, on-time % per day per route, late departures % by station, worst 20 arrivals.
 Route and station % are computed from summed counts, never by averaging daily %, so busy days weigh more.
 
+## Genie Agent
+Genie Agent `FMI Train Punctuality` ([setup](genie/genie_agent.json)) answers punctuality questions in plain English by writing SQL on the Gold tables, for example "Which route was most punctual?".
+
+- **Benchmark:** 9 of 9 questions correct on 25 Dec 2026, each compared with the answer from a fixed SQL query.
+- **Bug found while testing:** Genie averaged the daily averages and said Helsinki-Turku trains were 1.2 min late; the correct figure was 0.95. A new rule and measure fixed it, and a benchmark question now covers it.
+- **Limits:** it has no delay causes, commuter trains or other cities, and is told to say so instead of guessing.
+
 ## Next steps
-- **Genie Agent** on the Gold tables: ask punctuality questions in plain English, with a benchmark of known answers to measure accuracy (in progress).
 - **All of Finland and delay causes:** Bronze already holds every train in Finland and its delay-cause codes (98-99% of late trains carry one). Plan in the [roadmap](docs/roadmap.md#future-work-all-of-finland-and-delay-causes).
 
 ## Docs

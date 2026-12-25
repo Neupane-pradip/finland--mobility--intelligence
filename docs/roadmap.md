@@ -13,7 +13,7 @@
 | 8 | Dashboard | done |
 | 9 | Tests + CI | done |
 | 10 | README + portfolio | done |
-| 11 | Genie Agent on the Gold tables | in progress |
+| 11 | Genie Agent on the Gold tables | done |
 
 ## Business questions
 1. How late does each train reach its last triangle station?
