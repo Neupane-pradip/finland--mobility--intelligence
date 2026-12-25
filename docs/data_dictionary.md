@@ -50,7 +50,7 @@ Only long-distance trains that stop at 2+ of HKI, TPE, TKU. Key: departure_date,
 
 | Column | Type | Meaning |
 |---|---|---|
-| departure_date | date | Train's departure date (Finnish local date) |
+| departure_date | date | Day the train left its first station (Finnish local date), which can be outside HKI, TPE and TKU; night trains can reach these stations the next day |
 | train_number | long | Train number; unique per departure_date |
 | train_type | string | e.g. `IC`, `S` |
 | train_cancelled | boolean | Whole train cancelled |
@@ -80,15 +80,15 @@ Key: departure_date, train_number. Only real stops (train_stopping) at HKI, TPE,
 
 | Column | Type | Meaning |
 |---|---|---|
-| departure_date | date | Train's departure date (Finnish local date) |
+| departure_date | date | Day the train left its first station (Finnish local date), which can be outside HKI, TPE and TKU; night trains can reach these stations the next day |
 | train_number | long | Train number; unique per departure_date |
 | train_type | string | e.g. `IC`, `S` |
 | train_cancelled | boolean | Whole train cancelled |
 | route | string | `from_station-to_station`, e.g. `HKI-TPE` (HKI = Helsinki, TPE = Tampere, TKU = Turku) |
 | from_station | string | First scope station the train departs from |
 | to_station | string | Last scope station the train arrives at |
-| departed_at | timestamp (UTC) | Planned departure from from_station |
-| arrived_at | timestamp (UTC) | Planned arrival at to_station |
+| departed_at | timestamp (UTC) | Planned departure from from_station, not the actual time |
+| arrived_at | timestamp (UTC) | Planned arrival at to_station, not the actual time; actual is about arrived_at + arrival_delay_min |
 | arrival_delay_min | long | Delay at to_station; null if the train never arrived there |
 | on_time | boolean | arrival_delay_min < 5; null when the train was cancelled or never arrived, so count it in trains but not in on-time % |
 
@@ -98,7 +98,7 @@ Key: departure_date, route. Routes are directional: `HKI-TPE` and `TPE-HKI` are 
 
 | Column | Type | Meaning |
 |---|---|---|
-| departure_date | date | Train's departure date (Finnish local date) |
+| departure_date | date | Day the train left its first station (Finnish local date), which can be outside HKI, TPE and TKU; night trains can reach these stations the next day |
 | route | string | `from_station-to_station`, e.g. `HKI-TPE` (HKI = Helsinki, TPE = Tampere, TKU = Turku) |
 | trains | long | Legs on this route |
 | cancelled | long | Legs whose whole train was cancelled |
@@ -116,7 +116,7 @@ Key: departure_date, station. Counts every departure from the station, including
 
 | Column | Type | Meaning |
 |---|---|---|
-| departure_date | date | Train's departure date (Finnish local date) |
+| departure_date | date | Day the train left its first station (Finnish local date), which can be outside HKI, TPE and TKU; night trains can reach these stations the next day |
 | station | string | `HKI` (Helsinki), `TPE` (Tampere) or `TKU` (Turku) |
 | departures | long | Scheduled departures |
 | departed | long | Departures with an actual time |
