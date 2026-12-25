@@ -1,6 +1,6 @@
 # Finland Mobility Intelligence
 
-[![tests](https://github.com/Neupane-pradip/finland--mobility--intelligence/actions/workflows/tests.yml/badge.svg)](https://github.com/Neupane-pradip/finland--mobility--intelligence/actions/workflows/tests.yml)
+[![tests](https://github.com/Neupane-pradip/finland-mobility-intelligence/actions/workflows/tests.yml/badge.svg)](https://github.com/Neupane-pradip/finland-mobility-intelligence/actions/workflows/tests.yml)
 
 How punctual are Finland's long-distance trains between Helsinki, Tampere and Turku?
 A daily Databricks pipeline fetches every train from the open Digitraffic API, cleans and checks the data, and publishes punctuality metrics to a dashboard every morning at 06:00.
