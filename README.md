@@ -67,7 +67,7 @@ Route and station % are computed from summed counts, never by averaging daily %,
 ## Genie Agent
 Genie Agent `FMI Train Punctuality` ([setup](genie/genie_agent.json)) answers punctuality questions in plain English by writing SQL on the Gold tables, for example "Which route was most punctual?".
 
-- **Benchmark:** 9 of 9 questions correct on 25 Dec 2026, each compared with the answer from a fixed SQL query.
+- **Benchmark (25 Dec 2026):** 9 of 9 correct in Agent mode, where a judge scores Genie's whole answer. A later run with strict SQL result matching marked 1 correct, 6 for manual review and 2 wrong; there, rounding, different columns or using another Gold table can count as a mismatch even when the numbers agree.
 - **Bug found while testing:** Genie averaged the daily averages and said Helsinki-Turku trains were 1.2 min late; the correct figure was 0.95. A new rule and measure fixed it, and a benchmark question now covers it.
 - **Limits:** it has no delay causes, commuter trains or other cities, and is told to say so instead of guessing.
 
