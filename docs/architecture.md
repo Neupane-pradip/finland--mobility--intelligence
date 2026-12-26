@@ -9,6 +9,7 @@
 4. **Quality gate** (`03_quality`): runs 5 checks. If one fails, the run stops, Gold is not built, and the job emails me.
 5. **Gold** (`04_gold`): works out delays and on-time rate per train, route and station.
 6. **Dashboard**: reads the Gold tables.
+7. **Genie Agent**: answers questions in plain English by writing SQL on the Gold tables.
 
 ## Schedule
 | Job | Time (Helsinki) | Loads | Why |
@@ -41,5 +42,6 @@ Bronze keeps all trains; filtering happens in Silver.
 | `src/fmi/quality.py` | `run_checks`: the 5 quality checks, failed-row count per check |
 | `src/fmi/gold.py` | `STATIONS`, `ON_TIME_MIN`, `build_legs`, `build_routes`, `build_stations` |
 | `src/fmi/table_docs.py` | `parse_dictionary`, `comment_sql`: data dictionary into Unity Catalog descriptions |
+| `genie/genie_agent.json` | Genie Agent setup: instructions, example SQL and benchmark questions |
 | `tests/` | pytest on `src/fmi`; Spark tests use a local Spark and hand-made rows |
 | `.github/workflows/tests.yml` | Runs `pytest` on every push and pull request |
